@@ -113,6 +113,7 @@ std::wstring GunYazisi()
 std::wstring TemizlikYazisi()
 {
     if (g.temizlikDurum < 0) return L"Bu oyun sürümünde kullanılamıyor";
+    if (g.temizlik && g.oto && g.temizlikDurdu) return L"Hata oldu, durdu. Kapatıp açınca yeniden dener";
     if (g.temizlik && g.oto && g.kirKalan) return L"Temizleniyor, " + std::to_wstring(g.kirKalan) + L" yer kaldı";
     return L"Çöpleri toplar, yerleri ve camları siler";
 }

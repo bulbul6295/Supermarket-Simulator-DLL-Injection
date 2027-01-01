@@ -113,6 +113,7 @@ static bool Uygun(Nesne sepet)
 static void IhtiyacaBak(Nesne sepet)
 {
     goru.ihtiyac.clear();
+    g.siparisHal = SiparisOkuyor; // okunamazsa eski durum kalmasın
     Nesne para = Ornek(fPara), fiyat = Ornek(fFiyat), stok = Ornek(fStok);
     std::vector<GozOzet> gozler;
     float kasa = 0;
@@ -146,14 +147,14 @@ void SiparisAdimi(double simdi)
     if (kapali) { g.siparisHal = SiparisDurdu; return; }
     if (simdi < sonrakiBakis) return;
     Nesne sepet = Sepet();
-    if (!sepet) { sonrakiBakis = simdi + 1; return; }
+    if (!sepet) { sonrakiBakis = simdi + 1; g.siparisHal = SiparisOkuyor; return; }
     bool bosta = akis.Bosta();
     sonrakiBakis = simdi + (bosta ? 2 : 0.1);
     goru.uygun = Uygun(sepet);
     goru.acele = g.gunHal == GunHazirlik;
     goru.sepet = SepettekiUrunler(sepet);
     goru.sepetSayi = SepetSayisi(sepet);
-    if (goru.sepetSayi < 0) return;
+    if (goru.sepetSayi < 0) { g.siparisHal = SiparisOkuyor; return; }
     if (bosta) {
         if (goru.uygun) IhtiyacaBak(sepet);
         else { goru.ihtiyac.clear(); g.siparisHal = MisafirMi() ? SiparisMisafir : SiparisGec; }

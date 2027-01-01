@@ -62,9 +62,11 @@ void TemizlikAdimi(double simdi)
 {
     static double sonraki, camSonu;
     static Nesne cam;
-    static int cop, leke, camSayi, bozuk, onceki;
+    static int cop, leke, camSayi, bozuk, onceki, ayni;
     static bool camKapali;
     auto camBirak = [&] { if (canli(cam)) Cagir(mCamDur, cam, nullptr, L"cam silmeyi bitirme"); cam = nullptr; };
+    if (!g.temizlik) { bozuk = onceki = ayni = 0; camKapali = false; }
+    g.temizlikDurdu = bozuk >= 3;
     if (!g.oto || !g.temizlik || bozuk >= 3) { camBirak(); g.kirKalan = 0; return; }
 
     Nesne r = nullptr;
@@ -77,7 +79,7 @@ void TemizlikAdimi(double simdi)
     if (cam) {
         bool bitti = !canli(cam) || al<bool>(cam, t::temiz);
         if (bitti || simdi > camSonu) {
-            if (!bitti) { camKapali = true; Yaz(L"Temizlik: cam silinemedi, bu oturumda camlara dokunulmayacak"); }
+            if (!bitti) { camKapali = true; Yaz(L"Temizlik: cam silinemedi, camlar atlanacak. Menüden kapatıp açınca yeniden dener"); }
             else camSayi++;
             camBirak();
             sonraki = simdi + 0.3;
@@ -102,13 +104,12 @@ void TemizlikAdimi(double simdi)
     }
     sonraki = simdi + 0.4;
     if (c || l) {
-        static int ayni;
         ayni = onceki && copKac + lekeKac >= onceki ? ayni + 1 : 0;
         onceki = copKac + lekeKac;
-        if (ayni >= 8) { bozuk = 3; g.kirKalan = 0; Yaz(L"Temizlik: silinenler kaybolmuyor, bu oturumda temizlik yapılmayacak"); return; }
+        if (ayni >= 8) { bozuk = 3; g.kirKalan = 0; Yaz(L"Temizlik: silinenler kaybolmuyor, durdu. Menüden kapatıp açınca yeniden dener"); return; }
         void* p[] = { c ? c : l };
-        if (Cagir(c ? mCopAl : mLekeSil, uretec, p, c ? L"çöp toplama" : L"leke silme")) (c ? cop : leke)++;
-        else { bozuk++; sonraki = simdi + 5; }
+        if (Cagir(c ? mCopAl : mLekeSil, uretec, p, c ? L"çöp toplama" : L"leke silme")) { (c ? cop : leke)++; bozuk = 0; }
+        else { sonraki = simdi + 5; if (++bozuk >= 3) Yaz(L"Temizlik: üst üste 3 hata, durdu. Menüden kapatıp açınca yeniden dener"); }
         return;
     }
     onceki = 0;

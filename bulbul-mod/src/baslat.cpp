@@ -12,6 +12,7 @@ static DWORD Oyun(const wchar_t* ad)
     PROCESSENTRY32W p{ sizeof p };
     HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     DWORD id = 0;
+    if (s == INVALID_HANDLE_VALUE) return 0;
     for (BOOL v = Process32FirstW(s, &p); v; v = Process32NextW(s, &p)) if (!_wcsicmp(p.szExeFile, ad)) id = p.th32ProcessID;
     CloseHandle(s);
     return id;
@@ -21,6 +22,10 @@ static bool Modul(DWORD id, const wchar_t* ad)
 {
     MODULEENTRY32W m{ sizeof m };
     HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, id);
+    for (int i = 0; i < 20 && s == INVALID_HANDLE_VALUE && GetLastError() == ERROR_BAD_LENGTH; i++) { // liste değişirken geçici hata verir
+        Sleep(10);
+        s = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, id);
+    }
     if (s == INVALID_HANDLE_VALUE) return false;
     bool var = false;
     for (BOOL v = Module32FirstW(s, &m); v && !var; v = Module32NextW(s, &m)) var = !_wcsicmp(m.szModule, ad);

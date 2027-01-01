@@ -2,13 +2,13 @@
 #pragma once
 #include <windows.h>
 
-constexpr wchar_t kSurum[] = L"1.9.4";
+constexpr wchar_t kSurum[] = L"1.9.5";
 
 enum Hiz { Normal, Hizli, CokHizli, HizSayisi };
 
 enum DizmeHali { DizmeBos, DizmeSuruyor, DizmeYerYok, DizmeFirin, DizmeCevapYok };
 enum OtoHali { OtoKapali, OtoBekliyor, OtoOyuncuda, OtoTasiyor };
-enum SiparisHali { SiparisKapali, SiparisGerekYok, SiparisTopluyor, SiparisParaYok, SiparisSepetDolu, SiparisGec, SiparisMisafir, SiparisDurdu };
+enum SiparisHali { SiparisKapali, SiparisGerekYok, SiparisTopluyor, SiparisParaYok, SiparisSepetDolu, SiparisGec, SiparisMisafir, SiparisDurdu, SiparisOkuyor };
 enum TartiHali { TartiBos, TartiCalisiyor, TartiTakildi };
 
 struct Durum {
@@ -30,7 +30,7 @@ struct Durum {
     volatile LONG siparis = 1;
     volatile LONG siparisDurum = 0, siparisHal = 0, siparisEksik = 0, siparisKoli = 0;
     volatile LONG gun = 1, gunDurum = 0, gunHal = 0, gunIcerde = 0;
-    volatile LONG temizlik = 1, temizlikDurum = 0, kirKalan = 0;
+    volatile LONG temizlik = 1, temizlikDurum = 0, temizlikDurdu = 0, kirKalan = 0;
     volatile LONG otoBosta = 0, otoTasima = 0, otoKoliSayi = 0, otoSira = 0;
     volatile LONG arka = 1; // altta da çalışsın
     volatile LONG liste = 0, esik = 1, sayfa = 0, sepetIstek = 0;

@@ -14,7 +14,7 @@ bool OyunYuklendi()
 {
     HMODULE oyun = GetModuleHandleW(L"GameAssembly.dll");
     if (!oyun) return false;
-#define X(d, ad, p) if (!(il_##ad = reinterpret_cast<d(*) p>(GetProcAddress(oyun, "il2cpp_" #ad)))) return true;
+#define X(d, ad, p) if (!(il_##ad = reinterpret_cast<d(*) p>(GetProcAddress(oyun, "il2cpp_" #ad)))) return true; // eksiği KasaBagla loga yazar
     API(X)
 #undef X
     return il_domain_get() && SinifBul("PlayerManager");

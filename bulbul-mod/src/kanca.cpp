@@ -5,6 +5,7 @@
 #include <d3d11_1.h>
 #include <dxgi1_2.h>
 #include <wrl/client.h>
+#include <atomic>
 #pragma comment(lib, "d3d11")
 using Microsoft::WRL::ComPtr;
 
@@ -13,8 +14,8 @@ using Present1T = HRESULT(STDMETHODCALLTYPE*)(IDXGISwapChain1*, UINT, UINT, cons
 static PresentT gAsil;
 static Present1T gAsil1;
 static void **gYer, **gYer1;
-static volatile LONG gIcinde, gBozuk, gYik, gYikildi, gTeker;
-static volatile ULONGLONG gSonKare;
+static volatile LONG gIcinde, gBozuk, gYik, gYikildi, gTeker, gCizimde;
+static std::atomic<ULONGLONG> gSonKare;
 static thread_local int gDerin;
 
 static ComPtr<ID3D11Device> gAygit;
@@ -32,7 +33,11 @@ static void DurumuVer()
     s->Release();
 }
 
-bool CamHazir() { return !gBozuk && gSonKare && GetTickCount64() - gSonKare < 3000; }
+bool CamHazir()
+{
+    ULONGLONG s = gSonKare;
+    return !gBozuk && s && GetTickCount64() - s < 3000;
+}
 void CamTekerlek(int adim) { InterlockedExchangeAdd(&gTeker, adim); }
 
 static void Yik()
@@ -118,12 +123,14 @@ static void GuvenliDurum()
 }
 static void GuvenliKare(IDXGISwapChain* sc)
 {
+    if (InterlockedExchange(&gCizimde, 1)) return; // aynı anda tek çizim
     __try { Kare(sc); }
     __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedExchange(&gBozuk, 1);
         GuvenliDurum();
         Yaz(L"BEKLENMEYEN HATA %08X: cam menü kapatıldı, sade menüyle devam ediliyor", GetExceptionCode());
     }
+    InterlockedExchange(&gCizimde, 0);
 }
 
 static HRESULT STDMETHODCALLTYPE Bas(IDXGISwapChain* sc, UINT e, UINT b)
@@ -156,6 +163,14 @@ static bool Degistir(void** yer, void* yeni)
     return true;
 }
 
+// Yalnız bizim değiştirdiğimizi geri alır; başkası araya girmişse false.
+static bool GeriAl()
+{
+    auto geri = [](void** yer, void* bizim, void* asil) { return *yer == asil || (*yer == bizim && Degistir(yer, asil)); };
+    bool a = geri(gYer, (void*)Bas, (void*)gAsil), b = geri(gYer1, (void*)Bas1, (void*)gAsil1);
+    return a && b;
+}
+
 bool CamKur()
 {
     WNDCLASSW wc{};
@@ -185,6 +200,7 @@ bool CamKur()
             gAsil = (PresentT)*gYer;
             gAsil1 = (Present1T)*gYer1;
             iyi = Degistir(gYer, (void*)Bas) && Degistir(gYer1, (void*)Bas1);
+            if (!iyi) { GeriAl(); Yaz(L"Cam menü: ekrana bağlanılamadı, sade menü kullanılacak"); }
         } else Yaz(L"Cam menü: hazırlık zinciri açılamadı (%08X)", r);
     }
     DestroyWindow(h);
@@ -198,10 +214,9 @@ bool CamSok()
     if (!gYer) return true;
     InterlockedExchange(&gYik, 1);
     for (int i = 0; i < 100 && !gYikildi; i++) Sleep(10);
-    bool bizim = *gYer == (void*)Bas && *gYer1 == (void*)Bas1;
-    if (bizim) { Degistir(gYer, (void*)gAsil); Degistir(gYer1, (void*)gAsil1); }
+    bool bizim = GeriAl();
     for (int i = 0; i < 200 && gIcinde; i++) Sleep(10);
     if (!gYikildi && !gIcinde) { gDurum.Detach(); gBaglam.Detach(); gAygit.Detach(); }
-    if (!bizim) Yaz(L"Cam menü: başka bir program araya girmiş, DLL bellekte bırakılıyor");
+    if (!bizim) Yaz(L"Cam menü: bağlantı geri alınamadı, DLL bellekte bırakılıyor");
     return bizim && !gIcinde;
 }

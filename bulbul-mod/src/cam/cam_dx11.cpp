@@ -100,19 +100,20 @@ void Dx11::Hazirla(const GlassRequestQueue& q, ID3D11RenderTargetView* hedef)
     dolu_ = true;
 }
 
-template <class T> static void Doldur(ID3D11DeviceContext* c, ID3D11Buffer* b, const T& v)
+template <class T> static bool Doldur(ID3D11DeviceContext* c, ID3D11Buffer* b, const T& v)
 {
     D3D11_MAPPED_SUBRESOURCE m;
-    if (FAILED(c->Map(b, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) return;
+    if (FAILED(c->Map(b, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) return false;
     memcpy(m.pData, &v, sizeof v);
     c->Unmap(b, 0);
+    return true;
 }
 
 void Dx11::Gecis(ID3D11ShaderResourceView* kaynak, Hedef& hedef, float tur, float dx, float dy, UINT w, UINT h)
 {
     CbBulanik v{ 1.0f / w, 1.0f / h, dx, dy, plan_.centerWeight, (float)plan_.pairCount, tur, 0 };
     for (int i = 0; i < 12; i++) { v.agirlik[i][0] = plan_.pairWeights[i]; v.agirlik[i][1] = plan_.pairOffsets[i]; }
-    Doldur(c_.Get(), cbBulanik_.Get(), v);
+    if (!Doldur(c_.Get(), cbBulanik_.Get(), v)) return;
     ID3D11ShaderResourceView* bos[2]{};
     c_->PSSetShaderResources(0, 2, bos);
     c_->OMSetRenderTargets(1, hedef.yaz.GetAddressOf(), nullptr);
@@ -181,7 +182,7 @@ void Dx11::Birlestir(const GlassRequest& r)
              { Sikistir(r.deformation.x, -0.35f, 0.35f, 0), Sikistir(r.deformation.y, -0.35f, 0.35f, 0), Sikistir(r.blurMix, 0, 1, 1), 0 },
              { Sikistir(l.innerShadow, 0, 1, 0.12f), Sikistir(l.rimGlow, 0, 1, 0.2f), Sikistir(l.specular, 0, 2, 0.35f), Sikistir(l.outerShadow, 0, 1, 0.14f) },
              { Sikistir(l.lightDirection.x, -1, 1, -0.7071f), Sikistir(l.lightDirection.y, -1, 1, -0.7071f), golge, Sikistir(l.specularPower, 1, 128, 28) } };
-    Doldur(c_.Get(), cbCam_.Get(), v);
+    if (!Doldur(c_.Get(), cbCam_.Get(), v)) return;
     D3D11_VIEWPORT vp{ 0, 0, (float)w_, (float)h_, 0, 1 };
     ID3D11ShaderResourceView* oku[2] = { ping_.oku.Get(), etkin_ == GlassBackdropSource::Frame ? yakala_.oku.Get() : icerik_.oku.Get() };
     c_->RSSetViewports(1, &vp);

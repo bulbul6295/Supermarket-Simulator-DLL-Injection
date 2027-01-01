@@ -52,6 +52,8 @@ inline Nesne diziAl(Nesne d, int i) { return al<Nesne>(d, 0x20 + 8 * i); }
 
 inline bool Cagir(Islev* m, Nesne o, void** p, const wchar_t* ne, Nesne* sonuc = nullptr)
 {
+    if (sonuc) *sonuc = nullptr;
+    if (!m) { Yaz(L"HATA %s: işlev bağlı değil", ne); return false; }
     Nesne hata = nullptr;
     Nesne r = il_runtime_invoke(m, o, p, &hata);
     if (sonuc) *sonuc = r;

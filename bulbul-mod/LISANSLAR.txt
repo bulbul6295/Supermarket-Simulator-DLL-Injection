@@ -1,0 +1,10 @@
+Dear ImGui
+https://github.com/ocornut/imgui
+MIT, Copyright (c) 2014-2026 Omar Cornut
+
+AndroidLiquidGlassView
+https://github.com/QmDeve/AndroidLiquidGlassView
+MIT, Copyright (c) 2025 QmDeve
+
+imgui-liquid-glass
+https://github.com/SoyBeanMilkx/imgui-liquid-glass

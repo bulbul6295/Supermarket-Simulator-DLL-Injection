@@ -376,6 +376,8 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD neden, void*)
     if (neden != DLL_PROCESS_ATTACH) return TRUE;
     gModul = h;
     DisableThreadLibraryCalls(h);
-    if (HANDLE t = CreateThread(nullptr, 0, Calis, nullptr, 0, nullptr)) CloseHandle(t);
+    HANDLE t = CreateThread(nullptr, 0, Calis, nullptr, 0, nullptr);
+    if (!t) return FALSE; // Bulbul.exe "Yüklenemedi" der
+    CloseHandle(t);
     return TRUE;
 }

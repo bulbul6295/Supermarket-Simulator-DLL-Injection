@@ -94,10 +94,8 @@ static double gSonraki;
 static int gKonan, gCevapsiz;
 static bool gAcildi, gVazgec;
 
-static bool RafUygun(Nesne raf, int tur)
-{
-    return canli(raf) && al<int>(raf, d::rafTuru) == tur && !al<bool>(raf, d::mesgul) && !al<bool>(raf, d::tasiniyor);
-}
+static bool RafBosta(Nesne raf) { return canli(raf) && !al<bool>(raf, d::mesgul) && !al<bool>(raf, d::tasiniyor); }
+static bool RafUygun(Nesne raf, int tur) { return RafBosta(raf) && al<int>(raf, d::rafTuru) == tur; }
 
 static int GozSirasi(Nesne goz, int id, int sigan, int& sayi)
 {
@@ -150,7 +148,7 @@ bool RaflariOku(std::vector<GozOzet>& c)
     if (g.dizmeDurum != 1 || !Cagir(mBul, nullptr, p, L"rafları bulma", &dizi) || !dizi) return false;
     for (int i = 0; i < diziBoy(dizi); i++) {
         Nesne raf = diziAl(dizi, i);
-        if (!canli(raf) || !RafUygun(raf, al<int>(raf, d::rafTuru))) continue;
+        if (!RafBosta(raf)) continue;
         Nesne gozler = al<Nesne>(raf, d::gozler);
         for (int k = 0; k < diziBoy(gozler); k++) {
             Nesne goz = diziAl(gozler, k), v = canli(goz) && *(Sinif**)goz == kGoz ? al<Nesne>(goz, d::gozVeri) : nullptr;
